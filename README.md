@@ -39,4 +39,7 @@ the team.
 ## Visit numbers
 
 The script at the end of `index.html` is Cloudflare Web Analytics: page views and speed, no cookies. See the
-numbers in the Cloudflare dashboard under Web Analytics, site `svnts.xyz`. Nothing is shown to visitors.
+numbers in the Cloudflare dashboard under Web Analytics, site `svnts.xyz`. Visitors do not see them.
+
+The number at the end of the About page is separate: `functions/api/visits.js` keeps one total in a
+Cloudflare D1 database (`db/schema.sql`, bound to the Pages project as `DB`) and nothing about the visitor.

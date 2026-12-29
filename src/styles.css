@@ -1483,6 +1483,19 @@ img {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.about__visits {
+  margin: 0;
+  padding-bottom: var(--s8);
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.about__visits output {
+  margin-left: var(--s2);
+  color: var(--plan);
+}
 .about__heading--center {
   align-items: center;
   text-align: center;

@@ -16,6 +16,6 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
     },
   },
-  { files: ['workers/**/*.js'], languageOptions: { globals: globals.serviceworker } },
+  { files: ['workers/**/*.js', 'functions/**/*.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['*.config.js'], languageOptions: { globals: globals.node } },
 ]

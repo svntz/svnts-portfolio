@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { WORK } from '../data/work'
+import { visits } from '../visits'
 
 const WHY = ['One accountable team', 'Senior-led delivery', 'Built to last', 'Clear communication']
 
@@ -19,6 +20,15 @@ const pad = (n) => String(n).padStart(2, '0')
 // mark, so nothing ever sits on top of it on wide screens.
 export function AboutSheet() {
   const headingRef = useRef(null)
+  const [count, setCount] = useState(null)
+
+  useEffect(() => {
+    let open = true
+    visits.then((n) => open && setCount(n))
+    return () => {
+      open = false
+    }
+  }, [])
 
   // Land screen reader and keyboard users at the start of the new content.
   useEffect(() => {
@@ -117,6 +127,12 @@ export function AboutSheet() {
           ))}
         </ol>
       </section>
+
+      {count !== null && (
+        <p className="about__visits">
+          Visits since December 2026 <output>{String(count).padStart(6, '0')}</output>
+        </p>
+      )}
     </article>
   )
 }
