@@ -35,3 +35,8 @@ the team.
 - **surface()** in `materials.js` shares plain materials. Use it instead of a new `<meshStandardMaterial>`.
 - **Lamps** is one small set of real lights, lent to whichever rooms are lit.
 - **Canvas** lists the three.js classes the JSX uses. Add a class there before using its tag.
+
+## Visit numbers
+
+The script at the end of `index.html` is Cloudflare Web Analytics: page views and speed, no cookies. See the
+numbers in the Cloudflare dashboard under Web Analytics, site `svnts.xyz`. Nothing is shown to visitors.
