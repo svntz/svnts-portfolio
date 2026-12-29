@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { MousePointerClick } from 'lucide-react'
 import { ROOMS } from './data/rooms'
-import './visits' // counts the visit; the About page shows the number
+import './visits' // counts the visit; the Services room's TV and the About page show it
 import { StudioClock } from './components/StudioClock'
 import { ContactModal } from './components/ContactModal'
 import { AboutSheet } from './components/AboutSheet'

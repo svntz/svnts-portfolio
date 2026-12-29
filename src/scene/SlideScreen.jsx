@@ -1,8 +1,9 @@
-import { useContext, useEffect, useMemo, useRef } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SCENE } from './palette'
 import { ScreenContext } from './ScreenContext'
+import { visits } from '../visits'
 
 // The slide presentation on the Services room's TV: a short pitch deck that
 // moves to the next slide every few seconds. It fades in and out with the
@@ -47,6 +48,17 @@ function page(ctx, title) {
   box(ctx, 0, 0, W, H, PAPER, 0)
   box(ctx, 0, 0, 20, H, RED, 0)
   text(ctx, title, 60, 68, 64, INK)
+}
+
+// The visit counter: one number as big as the slide allows, so it can be read
+// from across the page.
+function visitCount(ctx, count) {
+  const number = count.toLocaleString('en-US')
+  box(ctx, 0, 0, W, H, INK, 0)
+  ctx.font = '800 100px "Archivo Variable", Archivo, sans-serif'
+  const size = Math.min(300, (100 * (W - 80)) / ctx.measureText(number).width)
+  text(ctx, number, W / 2, 160, size, YELLOW, 'center')
+  text(ctx, count === 1 ? 'visit' : 'visits', W / 2, 336, 104, '#FFFFFF', 'center')
 }
 
 const SLIDES = [
@@ -108,11 +120,14 @@ const SLIDES = [
   },
 ]
 
+// The visit counter comes right after the cover, once the number is known.
+const deckFor = (count) => (count === null ? SLIDES : SLIDES.toSpliced(1, 0, (ctx) => visitCount(ctx, count)))
+
 // All slides stacked top to bottom in one texture; showing the next one is
 // just a matter of sliding the texture up.
-function drawDeck(canvas) {
+function drawDeck(canvas, slides) {
   const ctx = canvas.getContext('2d')
-  SLIDES.forEach((draw, i) => {
+  slides.forEach((draw, i) => {
     ctx.save()
     ctx.translate(0, i * H)
     ctx.beginPath()
@@ -127,20 +142,30 @@ export function SlideScreen({ p, w, h, still }) {
   const { level } = useContext(ScreenContext)
   const time = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
+  const [count, setCount] = useState(null)
+  const slides = useMemo(() => deckFor(count), [count])
+
+  useEffect(() => {
+    let alive = true
+    visits.then((n) => alive && setCount(n))
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const material = useMemo(() => {
     const canvas = document.createElement('canvas')
     canvas.width = W
-    canvas.height = H * SLIDES.length
-    drawDeck(canvas)
+    canvas.height = H * slides.length
+    drawDeck(canvas, slides)
     const map = new THREE.CanvasTexture(canvas)
     map.colorSpace = THREE.SRGBColorSpace
     map.wrapT = THREE.RepeatWrapping
     map.anisotropy = 8
-    map.repeat.y = 1 / SLIDES.length
+    map.repeat.y = 1 / slides.length
     map.offset.y = 1 - map.repeat.y // first slide
     return new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
-  }, [])
+  }, [slides])
 
   useEffect(() => {
     // redraw once the brand font is in, in case it wasn't at first
@@ -149,7 +174,7 @@ export function SlideScreen({ p, w, h, still }) {
       .load('800 64px "Archivo Variable"')
       .then(() => {
         if (!alive) return
-        drawDeck(material.map.image)
+        drawDeck(material.map.image, slides)
         material.map.needsUpdate = true
         invalidate()
       })
@@ -159,7 +184,7 @@ export function SlideScreen({ p, w, h, still }) {
       material.map.dispose()
       material.dispose()
     }
-  }, [material, invalidate])
+  }, [material, slides, invalidate])
 
   useFrame((_, dt) => {
     material.opacity = level.current * 0.92 // lets a little of the teal screen through
@@ -168,8 +193,8 @@ export function SlideScreen({ p, w, h, still }) {
     else if (!still) time.current += Math.min(dt, 0.1)
     const slide = Math.floor(time.current / HOLD)
     const move = Math.max(0, (time.current % HOLD) - (HOLD - MOVE)) / MOVE
-    const at = (slide + THREE.MathUtils.smootherstep(move, 0, 1)) % SLIDES.length
-    material.map.offset.y = 1 - (at + 1) / SLIDES.length
+    const at = (slide + THREE.MathUtils.smootherstep(move, 0, 1)) % slides.length
+    material.map.offset.y = 1 - (at + 1) / slides.length
   })
 
   return (
