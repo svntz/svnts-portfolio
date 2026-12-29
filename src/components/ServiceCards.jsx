@@ -1,6 +1,6 @@
-import { AppWindow, Cloud, MessagesSquare, PenTool, SquareKanban, X } from 'lucide-react'
+import { AppWindow, Cloud, Gamepad2, MessagesSquare, PenTool, X } from 'lucide-react'
 
-const ICONS = { AppWindow, Cloud, PenTool, SquareKanban, MessagesSquare }
+const ICONS = { AppWindow, Gamepad2, Cloud, PenTool, MessagesSquare }
 
 // The Services room's version of the profile card: the same panel as the other
 // rooms, holding one card per service.

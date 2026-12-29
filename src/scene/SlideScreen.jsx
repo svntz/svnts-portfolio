@@ -79,10 +79,10 @@ const SLIDES = [
   function offer(ctx) {
     page(ctx, 'What we offer')
     const tiles = [
-      ['Web apps', RED, '#FFFFFF'],
+      ['Apps', RED, '#FFFFFF'],
       ['Cloud', BLUE, '#FFFFFF'],
       ['Design', YELLOW, INK],
-      ['Delivery', TEAL, '#FFFFFF'],
+      ['Games', TEAL, '#FFFFFF'],
     ]
     tiles.forEach(([label, color, ink], i) => {
       const x = 60 + (i % 2) * 336

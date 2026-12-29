@@ -51,8 +51,8 @@ export function AboutSheet() {
             full-stack and cloud engineer, and a UI/UX designer.
           </p>
           <p className="about__lede about__lede--soft">
-            We plan, design, build and run web products for companies that want one accountable team from start to
-            finish.
+            We plan, design, build and run web and mobile apps, business systems and games, for companies that want one
+            accountable team from start to finish.
           </p>
         </div>
         <p className="about__scroll" aria-hidden="true">

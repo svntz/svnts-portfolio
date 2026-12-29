@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
 import { HumanCheck, SITE_KEY } from './HumanCheck'
 
-const TOPICS = ['Web app', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
+const TOPICS = ['Web or mobile app', 'Business system', 'Game', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
 const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
 
 // Where messages go: a form service or API that accepts a JSON POST and allows

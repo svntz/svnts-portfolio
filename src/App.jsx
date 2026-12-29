@@ -150,7 +150,7 @@ export default function App() {
             {/* steps aside for the About text and an open room, but stays for screen readers */}
             <div className={about || selected ? 'visually-hidden' : 'hero__intro'}>
               <h1 id="hero-title" className="hero__title">
-                <span className="visually-hidden">SVNTS: </span>We design, build and run web products.
+                <span className="visually-hidden">SVNTS: </span>We design, build and run software.
               </h1>
               {!about && !selected && (
                 <button type="button" className="btn btn--primary" aria-haspopup="dialog" onClick={() => setTalkOpen(true)}>

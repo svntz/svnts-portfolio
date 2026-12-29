@@ -86,11 +86,11 @@ export const ROOMS = [
     role: 'Services Room',
     // this room isn't one person's: it shows a card for each service instead
     services: [
-      { name: 'Web apps', text: 'Web products designed, built and tested from database to interface.', icon: 'AppWindow' },
+      { name: 'Web & mobile apps', text: 'Designed, built and tested from database to interface.', icon: 'AppWindow' },
+      { name: 'Systems & games', text: 'Business systems, integrations, devices and game development.', icon: 'Gamepad2' },
       { name: 'Cloud & DevOps', text: 'Infrastructure, deployment pipelines and monitoring.', icon: 'Cloud' },
       { name: 'UI/UX design', text: 'Research, user flows and interfaces people enjoy using.', icon: 'PenTool' },
-      { name: 'Project delivery', text: 'Clear plans and priorities, from first brief to launch.', icon: 'SquareKanban' },
-      { name: 'Consulting', text: 'Technical advice before you commit to a build.', icon: 'MessagesSquare' },
+      { name: 'Consulting & delivery', text: 'Technical advice and clear plans, from first brief to launch.', icon: 'MessagesSquare' },
     ],
     furniture: 'services',
     position: [col(1), 0, FRONT_Z],
