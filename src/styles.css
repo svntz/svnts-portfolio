@@ -1483,14 +1483,27 @@ img {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.about__visits {
-  margin: 0;
+.about__foot {
+  display: grid;
+  gap: var(--s3);
   padding-bottom: var(--s8);
+  text-align: center;
+}
+.about__foot p {
+  margin: 0;
+}
+.about__foot a {
+  display: inline-block;
+  padding: var(--s2);
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about__visits {
   color: var(--text-muted);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.08em;
-  text-align: center;
 }
 .about__visits output {
   margin-left: var(--s2);

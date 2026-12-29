@@ -128,11 +128,19 @@ export function AboutSheet() {
         </ol>
       </section>
 
-      {count !== null && (
-        <p className="about__visits">
-          Visits since December 2026 <output>{String(count).padStart(6, '0')}</output>
+      <footer className="about__foot">
+        <p>
+          <a href="https://www.linkedin.com/company/svntsxyz/" target="_blank" rel="noopener noreferrer">
+            Follow us on LinkedIn
+            <span className="visually-hidden">, opens in a new tab</span>
+          </a>
         </p>
-      )}
+        {count !== null && (
+          <p className="about__visits">
+            Visits since December 2026 <output>{String(count).padStart(6, '0')}</output>
+          </p>
+        )}
+      </footer>
     </article>
   )
 }
