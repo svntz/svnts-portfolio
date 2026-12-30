@@ -1,4 +1,5 @@
 import { EmailMessage } from 'cloudflare:email'
+import { alert } from './discord.js'
 
 // Receives the contact forms and emails them. Nothing is stored.
 // Answers fetch() with JSON, and a plain HTML form with a redirect back to it.
@@ -6,16 +7,18 @@ import { EmailMessage } from 'cloudflare:email'
 //
 // Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox),
 // ALYSSA (Alyssa's own inbox) and TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
+// Optional: DISCORD_TEAM and DISCORD_RIC, the webhooks that get a short alert.
 
 const FROM = 'contact@svnts.xyz' // also the shared inbox, see email() below
 
 // Only these sites may send. The name goes in the subject line, and `to` is the
 // secret that holds the inboxes. With `shared`, Reply goes to the visitor and to
-// the shared inbox, so the whole team sees who has answered.
+// the shared inbox, so the whole team sees who has answered. `alert` is the
+// secret with the Discord webhook; without it there is only the email.
 const SITES = {
-  'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM', shared: true },
-  'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM', shared: true },
-  'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO' },
+  'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM', shared: true, alert: 'DISCORD_TEAM' },
+  'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM', shared: true, alert: 'DISCORD_TEAM' },
+  'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO', alert: 'DISCORD_RIC' },
   'https://ascdesigns.svnts.xyz': { name: 'ascdesign', to: 'ALYSSA' },
 }
 
@@ -92,7 +95,7 @@ async function isHuman(token, request, env) {
   return success && hostname === new URL(request.headers.get('Origin')).hostname
 }
 
-async function handle(request, env, site) {
+async function handle(request, env, ctx, site) {
   if (request.method !== 'POST') return 405
   if (Number(request.headers.get('Content-Length')) > 20_000) return 413
   const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
@@ -110,6 +113,7 @@ async function handle(request, env, site) {
   try {
     if (!(await isHuman(data['cf-turnstile-response'], request, env))) return 403
     await toAll(env[site.to], (to) => env.EMAIL.send(new EmailMessage(FROM, to, compose(site, values, to))))
+    ctx.waitUntil(alert(env[site.alert], site.name, values)) // the visitor doesn't wait for it
     return 200
   } catch (error) {
     console.error('contact', error)
@@ -118,7 +122,7 @@ async function handle(request, env, site) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin')
     const site = Object.hasOwn(SITES, origin ?? '') && SITES[origin]
     if (!site) return new Response('Forbidden', { status: 403 })
@@ -126,7 +130,7 @@ export default {
     const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
 
-    const status = await handle(request, env, site)
+    const status = await handle(request, env, ctx, site)
     if (request.headers.get('Accept')?.includes('text/html')) {
       return Response.redirect(`${origin}/#${status === 200 ? 'message-sent' : 'message-failed'}`, 303)
     }
