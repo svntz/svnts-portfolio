@@ -13,6 +13,8 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a303a; col
 .banner, .icon { display: block; border-radius: 16px; }
 .banner { margin-bottom: 24px; }
 .soon { display: inline-block; padding: 8px 16px; border: 1px solid #7d8796; border-radius: 999px; font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; padding: 0; list-style: none; }
+.choices a { display: block; padding: 12px 20px; border-radius: 999px; background: #ee5355; color: #0f1218; font-weight: 650; text-decoration: none; }
 .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 32px 0; }
 .shots img { display: block; border-radius: 12px; }
 .game { display: flex; gap: 20px; align-items: center; margin-top: 32px; padding: 20px; border-radius: 16px; background: #161b23; }
