@@ -84,6 +84,7 @@ export default function App() {
   const navLinks = [
     { href: '#rooms', label: 'Rooms', current: !about, onClick: openView('rooms') },
     { href: '#about', label: 'About', current: about, onClick: openView('about') },
+    { href: '/games', label: 'Games' }, // a plain page, public/games.html
   ]
 
   return (

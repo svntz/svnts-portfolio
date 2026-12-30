@@ -9,8 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "node --test",
-    "verify": "npm run lint && npm test && npm run build",
-    "deploy": "GITHUB_PAGES=true vite build && touch dist/.nojekyll && cd dist && git init -q -b gh-pages && git add -A && git -c user.name=\"$(cd .. && git config user.name)\" -c user.email=\"$(cd .. && git config user.email)\" commit -q -m deploy && git push -f \"$(cd .. && git remote get-url origin)\" gh-pages && rm -rf .git"
+    "verify": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

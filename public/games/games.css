@@ -1,0 +1,21 @@
+/* For the pages under /games. Colors are the tokens of src/styles.css. */
+* { box-sizing: border-box; }
+body { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; background: #0f1218; color: #eef1f5; font: 17px/1.6 system-ui, sans-serif; }
+img { max-width: 100%; height: auto; }
+a { color: #f9d744; }
+a:focus-visible { outline: 2px solid #f9d744; outline-offset: 3px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.5rem); line-height: 1.15; }
+h2 { margin: 0; font-size: 1.25rem; }
+header { margin-bottom: 40px; }
+header img { display: block; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a303a; color: #9aa4b2; }
+.muted { color: #9aa4b2; }
+.banner, .icon { display: block; border-radius: 16px; }
+.banner { margin-bottom: 24px; }
+.soon { display: inline-block; padding: 8px 16px; border: 1px solid #7d8796; border-radius: 999px; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 32px 0; }
+.shots img { display: block; border-radius: 12px; }
+.game { display: flex; gap: 20px; align-items: center; margin-top: 32px; padding: 20px; border-radius: 16px; background: #161b23; }
+.game p { margin: 4px 0 0; }
+.game .icon { flex: none; width: 96px; }
+@media (max-width: 480px) { .shots { gap: 8px; } .game .icon { width: 72px; } }

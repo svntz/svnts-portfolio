@@ -11,10 +11,6 @@ const VENDOR_GROUPS = [
   ['drei', /node_modules[\\/](@react-three[\\/]drei|@babel[\\/]runtime|three-stdlib|troika-|meshline|camera-controls)[\\/]/],
 ]
 
-// On GitHub Pages the site lives at /svnts-portfolio/, not the domain root.
-// `npm run deploy` sets GITHUB_PAGES; local dev and preview stay at /.
-const base = process.env.GITHUB_PAGES ? '/svnts-portfolio/' : '/'
-
 // Puts the stylesheet (6 kB) inside the page, so the headline can show without
 // waiting for a second request. Preloading the font or the 3D files was slower:
 // they compete with the text on a slow connection.
@@ -25,15 +21,14 @@ const inlineCss = {
     order: 'post',
     handler: (html, { bundle }) =>
       html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (link, href) => {
-        const file = bundle?.[href.slice(base.length)]
+        const file = bundle?.[href.slice(1)]
         if (!file) return link
-        return `<style>${file.source.replaceAll('url(./', `url(${base}assets/`)}</style>`
+        return `<style>${file.source.replaceAll('url(./', 'url(/assets/')}</style>`
       }),
   },
 }
 
 export default defineConfig({
-  base,
   plugins: [react(), inlineCss],
   build: {
     rolldownOptions: {

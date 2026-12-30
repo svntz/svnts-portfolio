@@ -8,9 +8,16 @@ three.js (through react-three-fiber).
 ```sh
 npm install
 npm run dev      # local site with live reload
-npm run verify   # lint and build, the same checks as CI
-npm run deploy   # build and publish to GitHub Pages (force-pushes the gh-pages branch)
+npm run verify   # lint, tests and build, the same checks as CI
 ```
+
+A push to `main` publishes https://svnts.xyz through Cloudflare Pages.
+
+## Games
+
+`public/games.html` and `public/games/` are plain pages without JavaScript. The store and the installed games
+link to them, so never change their addresses. `public/games/privacy.html` is a copy: change
+`doc/legal/privacy-policy.html` in the `svnts-games` repo first, then copy it here.
 
 ## Contact form
 
