@@ -6,8 +6,7 @@
 //   back row  (z < 0): 01 02 03
 //   front row (z > 0): 04 05 06
 //
-// `light` is the color the room's lights glow with. It stays a neutral
-// placeholder until the glowing lights are added.
+// `light` is the color the room's lights glow with.
 
 export const ROOM_W = 7 // room width along x
 export const ROOM_D = 5 // room depth along z
@@ -23,7 +22,6 @@ export const TEAM = { ronnel: '#4C8DF0', kurt: '#35B87A', ricardo: '#F59E2E', al
 export const ROOMS = [
   {
     id: 'technical-lead',
-    number: '01',
     name: 'Ronnel Suan',
     role: 'Technical Lead',
     blurb: 'Architecture, code reviews and the systems everything else runs on.',
@@ -38,7 +36,6 @@ export const ROOMS = [
   },
   {
     id: 'full-stack-engineer-a',
-    number: '02',
     name: 'Kurt Duane Alagar',
     role: 'Full Stack Software Engineer',
     blurb: 'From database schema to the last pixel of the interface.',
@@ -53,7 +50,6 @@ export const ROOMS = [
   },
   {
     id: 'cloud-engineer',
-    number: '03',
     name: 'Ricardo De Guzman Jr.',
     role: 'Full Stack and Cloud Engineer',
     blurb: 'Builds features, hunts down bugs and keeps everything up at 3am.',
@@ -68,7 +64,6 @@ export const ROOMS = [
   },
   {
     id: 'planning',
-    number: '04',
     name: null, // a shared room, not one person's: the card shows the room's name
     role: 'Planning Room',
     blurb: 'Where the whole team plans each project: what to build, in which order, and how.',
@@ -82,7 +77,6 @@ export const ROOMS = [
   },
   {
     id: 'services',
-    number: '05',
     role: 'Services Room',
     // this room isn't one person's: it shows a card for each service instead
     services: [
@@ -98,7 +92,6 @@ export const ROOMS = [
   },
   {
     id: 'ui-ux-designer',
-    number: '06',
     name: 'Alyssa Comia',
     role: 'UI/UX Designer',
     blurb: 'Research, flows and interfaces people enjoy using.',

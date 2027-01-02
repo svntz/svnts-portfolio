@@ -40,7 +40,7 @@ const PARTS = {
 
 // Stands in for react-three-fiber's own Canvas, which registers every class in
 // three.js and so puts all of it in the download.
-export function Canvas({ children, className, style, fallback, onCreated, onPointerMissed, 'aria-hidden': hidden, ...config }) {
+export function Canvas({ children, className, style, onCreated, onPointerMissed, 'aria-hidden': hidden, ...config }) {
   useMemo(() => extend(PARTS), [])
   const boxRef = useRef(null)
   const canvasRef = useRef(null)
@@ -101,9 +101,7 @@ export function Canvas({ children, className, style, fallback, onCreated, onPoin
 
   return (
     <div ref={boxRef} className={className} aria-hidden={hidden} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...style }}>
-      <canvas ref={canvasRef} style={{ display: 'block' }}>
-        {fallback}
-      </canvas>
+      <canvas ref={canvasRef} style={{ display: 'block' }} />
     </div>
   )
 }

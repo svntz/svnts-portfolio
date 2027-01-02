@@ -446,6 +446,10 @@ img {
   text-transform: uppercase;
   color: var(--text-faint);
 }
+/* About has its own text in this place */
+.hero--about .scene-loading__label {
+  display: none;
+}
 /* reduced motion: show the plan fully drawn, no tracing */
 @media (prefers-reduced-motion: reduce) {
   .scene-loading__plan path {
@@ -454,12 +458,27 @@ img {
   }
 }
 
-.scene-fallback {
+/* without 3D, the rooms are a list where the building would be */
+.room-list {
   position: absolute;
-  bottom: var(--s6);
+  top: 50%;
   left: 50%;
-  translate: -50% 0;
-  color: var(--text-muted);
+  translate: -50% -50%;
+  display: grid;
+  gap: var(--s2);
+  width: min(300px, 80vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.room-list .btn {
+  width: 100%;
+}
+@media (max-width: 1023px) {
+  .room-list {
+    top: 310px; /* under the clock */
+    translate: -50% 0;
+  }
 }
 
 .hero__copy {

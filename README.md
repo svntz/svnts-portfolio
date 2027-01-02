@@ -1,6 +1,6 @@
 # SVNTS studio site
 
-A 3D floor plan of the studio: each room introduces one team member. Built with React, Vite and
+A 3D floor plan of the studio: four rooms for the team, one for planning and one for our services. Built with React, Vite and
 three.js (through react-three-fiber).
 
 ## Run it
@@ -25,6 +25,7 @@ The form posts to a small Cloudflare Worker, `workers/contact`, which checks for
 emails the message to the whole team and stores nothing. Mail sent to contact@svnts.xyz reaches the
 same people. A short alert, without the visitor's address, can also go to a Discord channel.
 The addresses and webhooks are secrets on the Worker, and its files explain how to change them.
+A push does not publish the Worker: run `npm run deploy:contact` after a change there.
 The public settings are in `.env.production`; `npm run dev` has none, so test messages never reach
 the team.
 
@@ -38,7 +39,9 @@ the team.
 
 ## Keeping the 3D scene fast
 
-- **Pacer** decides when to draw. The scene rests when nothing moves, so a new animation must wake it.
+- **Pacer** decides when to draw. The scene rests when nothing moves, or 30 seconds after the visitor's last
+  move, so a new animation must wake it. On About, **LogoMark** does the same for the logo.
+- **Guard** catches a 3D part that fails, and the page then shows the rooms as a list.
 - **StaticBatch** merges everything that stays still. Put moving things in a group with `userData={MOVES}`.
 - **surface()** in `materials.js` shares plain materials. Use it instead of a new `<meshStandardMaterial>`.
 - **Lamps** is one small set of real lights, lent to whichever rooms are lit.

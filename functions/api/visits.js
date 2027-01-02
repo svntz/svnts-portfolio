@@ -21,7 +21,7 @@ async function run({ env }, sql) {
 export const onRequestGet = (context) => run(context, READ)
 
 export const onRequestPost = (context) =>
-  // Only our own page may add a visit, not other sites or plain scripts.
+  // Stops other websites from adding visits. A script can still fake this header: it is only a friendly number.
   context.request.headers.get('Sec-Fetch-Site') === 'same-origin'
     ? run(context, ADD)
     : reply({ error: 'Forbidden' }, 403)

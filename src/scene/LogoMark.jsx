@@ -6,12 +6,14 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 // The SVNTS logomark as a 3D object, for the About page (drawn in its own
 // canvas above the page text, see LogoOverlay). It's pinned to the middle of
 // the screen: every frame it's placed a fixed distance in front of the camera.
-// It turns gently as the page scrolls.
+// It turns gently as the page scrolls, sways for a while, and then rests: no
+// frames are drawn until the visitor moves again.
 
 const SRC = `${import.meta.env.BASE_URL}brand/logomark.svg` // red body + white details; nothing else in the file
 const DIST = 20 // distance in front of the camera
 const BODY_DEPTH = 22 // in svg units (the mark is about 219 x 168)
 const GLYPH_DEPTH = 4
+const SWAY = 10_000 // ms it keeps swaying after the visitor's last move
 
 // Also used for the mascot in the rooms (see Character.jsx), which is much deeper.
 // Parsed once per shape and shared, however many mascots use it.
@@ -80,10 +82,12 @@ const NAV_H = 72 // matches --nav-h in styles.css
 export function LogoMark({ show, still }) {
   const geo = useMarkGeometry()
   const markH = geo?.height || 168
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
   const anchor = useRef()
   const spin = useRef()
   const k = useRef(0)
+  const awake = useRef(0) // it sways until this moment
+  const sway = useRef({ time: 0, size: 0 })
   const dir = useMemo(() => new THREE.Vector3(), [])
   const mats = useMemo(
     () => ({
@@ -97,9 +101,21 @@ export function LogoMark({ show, still }) {
     []
   )
 
-  useFrame((state, dt) => {
+  useEffect(() => {
+    const wake = () => {
+      awake.current = performance.now() + SWAY
+      invalidate()
+    }
+    wake()
+    const kinds = still ? ['scroll'] : ['scroll', 'pointermove', 'pointerdown']
+    kinds.forEach((kind) => window.addEventListener(kind, wake, { passive: true }))
+    return () => kinds.forEach((kind) => window.removeEventListener(kind, wake))
+  }, [still, invalidate])
+
+  useFrame((_, delta) => {
     const a = anchor.current
     if (!a) return
+    const dt = Math.min(delta, 0.1) // the first frame after a rest is not a jump
 
     // appear once the building has folded away, shrink out when leaving
     const goal = show ? 1 : 0
@@ -153,12 +169,18 @@ export function LogoMark({ show, still }) {
       else {
         const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
         const progress = window.scrollY / max
-        const t = state.clock.elapsedTime
+        const swaying = performance.now() < awake.current
+        const sw = sway.current
+        sw.time += dt
+        sw.size = THREE.MathUtils.damp(sw.size, swaying ? 1 : 0, 1.5, dt) // fades in and out
+        const t = sw.time
         // turns from about -30° to +30° over the page, so its face stays toward you
-        const targetY = (progress - 0.5) * 1.05 + Math.sin(t * 0.6) * 0.12
-        const targetX = -0.12 + Math.sin(t * 0.45) * 0.06
+        const targetY = (progress - 0.5) * 1.05 + Math.sin(t * 0.6) * 0.12 * sw.size
+        const targetX = -0.12 + Math.sin(t * 0.45) * 0.06 * sw.size
         spin.current.rotation.y = THREE.MathUtils.damp(spin.current.rotation.y, targetY, 4, dt)
         spin.current.rotation.x = THREE.MathUtils.damp(spin.current.rotation.x, targetX, 4, dt)
+        const moving = Math.abs(spin.current.rotation.y - targetY) + Math.abs(spin.current.rotation.x - targetX) > 0.001
+        if (swaying || moving || sw.size > 0.01 || goal - k.current > 0.001) invalidate()
       }
     }
   })

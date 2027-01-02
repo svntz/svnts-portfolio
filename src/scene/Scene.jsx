@@ -193,7 +193,6 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
       gl={{ antialias: true, alpha: true }}
       onPointerMissed={() => onSelect(null)}
       onCreated={() => onReady?.()}
-      fallback={<p className="scene-fallback">The 3D floor plan needs WebGL. Use the room list to explore.</p>}
     >
       {/* Fog only touches the far edge, so the building itself stays crisp. */}
       <fog attach="fog" args={[SCENE.bg, 70, 140]} />
@@ -215,8 +214,6 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
         shadow-camera-bottom={-12}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
-        shadow-radius={6}
-        shadow-blurSamples={8}
       />
       <directionalLight position={[-18, 12, 14]} color="#5F7FB8" intensity={0.7} />
       <directionalLight position={[-10, 14, -20]} color="#7FA0D9" intensity={0.9} />

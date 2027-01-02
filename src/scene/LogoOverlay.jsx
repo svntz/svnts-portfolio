@@ -8,6 +8,7 @@ export default function LogoOverlay({ still }) {
     <Canvas
       className="logo-overlay"
       aria-hidden="true"
+      frameloop="demand" // LogoMark asks for the frames it needs
       dpr={[1, 2]}
       camera={{ fov: 28, position: [0, 0, 0], near: 1, far: 100 }}
       gl={{ antialias: true, alpha: true }}

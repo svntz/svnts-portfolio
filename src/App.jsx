@@ -7,6 +7,7 @@ import { ContactModal } from './components/ContactModal'
 import { AboutSheet } from './components/AboutSheet'
 import { MobileMenu } from './components/MobileMenu'
 import { SceneLoading } from './components/SceneLoading'
+import { Guard } from './components/Guard'
 
 // three.js is large, so the 3D scene loads after the text is on screen.
 const Scene = lazy(() => import('./scene/Scene'))
@@ -53,11 +54,13 @@ export default function App() {
   const [selected, setSelected] = useState(null)
   const [talkOpen, setTalkOpen] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
+  const [flat, setFlat] = useState(false) // no 3D on this device: show the rooms as a list
   // wait two frames after the 3D canvas is created, so its first frame is drawn
   const onSceneReady = useCallback(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => setSceneReady(true)))
-    loadProfileCard()
+    loadProfileCard().catch(() => {}) // tried again when a room is opened
   }, [])
+  const onSceneFail = useCallback(() => setFlat(true), [])
   const [view, go] = useView()
   const about = view === 'about'
   const still = useReducedMotion()
@@ -126,20 +129,22 @@ export default function App() {
           <div
             className={`hero__scene ${sceneReady ? 'is-ready' : ''}`}
             role="img"
-            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, four for the team, one for planning and one for client meetings."
+            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, four for the team, one for planning and one that shows our services."
           >
-            <SceneLoading done={sceneReady} />
-            <Suspense fallback={null}>
-              <Scene
-                hovered={hovered}
-                selected={selected}
-                onHover={about ? noop : setHovered}
-                onSelect={about ? noop : setSelected}
-                still={still}
-                about={about}
-                onReady={onSceneReady}
-              />
-            </Suspense>
+            <SceneLoading done={sceneReady || flat} />
+            <Guard onFail={onSceneFail}>
+              <Suspense fallback={null}>
+                <Scene
+                  hovered={hovered}
+                  selected={selected}
+                  onHover={about ? noop : setHovered}
+                  onSelect={about ? noop : setSelected}
+                  still={still}
+                  about={about}
+                  onReady={onSceneReady}
+                />
+              </Suspense>
+            </Guard>
             {/* dark, softly blurred edges around the scene */}
             <div className="vignette" aria-hidden="true">
               <div className="vignette__blur" />
@@ -164,22 +169,26 @@ export default function App() {
 
           {/* the 3D logomark, fixed in the middle of the screen behind the text */}
           {about && (
-            <Suspense fallback={null}>
-              <LogoOverlay still={still} />
-            </Suspense>
+            <Guard>
+              <Suspense fallback={null}>
+                <LogoOverlay still={still} />
+              </Suspense>
+            </Guard>
           )}
           {about && <AboutSheet />}
 
           {!about && (
             <>
               {/* Keyboard and screen reader way into the rooms. Visually hidden: when a
-                  button has focus, its room lights up and shows its label instead. */}
-              <ul className="visually-hidden" aria-label="Rooms">
+                  button has focus, its room lights up and shows its label instead.
+                  Without 3D, this list is what everybody sees. */}
+              <ul className={flat ? 'room-list' : 'visually-hidden'} aria-label="Rooms">
                 {ROOMS.map((room) => (
                   <li key={room.id}>
                     <button
                       type="button"
                       id={`room-key-${room.id}`}
+                      className={flat ? 'btn btn--ghost btn--sm' : undefined}
                       aria-pressed={selected === room.id}
                       onFocus={() => setHovered(room.id)}
                       onBlur={() => setHovered(null)}
@@ -191,11 +200,13 @@ export default function App() {
                 ))}
               </ul>
 
-              <Suspense fallback={null}>
-                <ProfileCard room={selectedRoom} onClose={closeCard} />
-              </Suspense>
+              <Guard>
+                <Suspense fallback={null}>
+                  <ProfileCard room={selectedRoom} onClose={closeCard} />
+                </Suspense>
+              </Guard>
 
-              <p className={`hero__hint ${selected ? 'hero__hint--off' : ''}`} aria-hidden="true">
+              <p className={`hero__hint ${selected || flat ? 'hero__hint--off' : ''}`} aria-hidden="true">
                 <MousePointerClick size={16} strokeWidth={1.75} />
                 <span className="hint-click">Click a room to see details</span>
                 <span className="hint-tap">Tap a room to see details</span>
