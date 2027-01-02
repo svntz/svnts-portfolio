@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "node --test",
+    "deploy:contact": "npx wrangler@4.177.0 deploy -c workers/contact/wrangler.jsonc",
     "verify": "npm run lint && npm test && npm run build"
   },
   "dependencies": {

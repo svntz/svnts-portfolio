@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
+import { EMAIL, LIMITS, MIN_MESSAGE } from '../../workers/contact/mail'
 import { HumanCheck, SITE_KEY } from './HumanCheck'
 
 const TOPICS = ['Web or mobile app', 'Business system', 'Game', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
@@ -9,6 +10,13 @@ const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
 // this site's origin. Set it in .env (see README). Without it every send fails,
 // so a visitor is never told a message arrived when it didn't.
 const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
+
+// The way out when the form can't send.
+const WRITE_US = (
+  <>
+    write to <a href="mailto:contact@svnts.xyz">contact@svnts.xyz</a>
+  </>
+)
 
 async function sendMessage(data, token) {
   if (!ENDPOINT) throw new Error('VITE_CONTACT_ENDPOINT is not set')
@@ -25,9 +33,9 @@ function validate(v) {
   const e = {}
   if (!v.name.trim()) e.name = 'Enter your name so we know who to reply to.'
   if (!v.email.trim()) e.email = 'Enter your email address.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()))
-    e.email = 'That email looks incomplete. Check it has an @ and a domain, like name@company.com.'
-  if (v.message.trim().length < 10) e.message = 'Tell us a little about the project (at least 10 characters).'
+  else if (!EMAIL.test(v.email.trim()))
+    e.email = 'That email doesn’t look right. Write only the address, like name@company.com.'
+  if (v.message.trim().length < MIN_MESSAGE) e.message = `Tell us a little about the project (at least ${MIN_MESSAGE} characters).`
   return e
 }
 
@@ -42,6 +50,12 @@ export function ContactModal({ open, onClose }) {
   const [status, setStatus] = useState('idle') // idle | unchecked | sending | sent | failed
   const [token, setToken] = useState('') // from HumanCheck
   const [tries, setTries] = useState(0)
+  const [blocked, setBlocked] = useState(false) // the spam check can't load
+  const onToken = useCallback((t) => {
+    setToken(t)
+    if (t) setBlocked(false)
+  }, [])
+  const onBlocked = useCallback(() => setBlocked(true), [])
 
   useEffect(() => {
     const d = ref.current
@@ -87,7 +101,10 @@ export function ContactModal({ open, onClose }) {
       ref.current?.querySelector(`#${CSS.escape(uid + first)}`)?.focus()
       return
     }
-    if (SITE_KEY && !token) return setStatus('unchecked')
+    if (SITE_KEY && !token) {
+      if (blocked) setTries((n) => n + 1) // load it again
+      return setStatus('unchecked')
+    }
     setStatus('sending')
     try {
       await sendMessage(values, token)
@@ -102,6 +119,7 @@ export function ContactModal({ open, onClose }) {
   const field = (k) => ({
     id: uid + k,
     value: values[k],
+    maxLength: LIMITS[k],
     onChange: set(k),
     onBlur: blur(k),
     'aria-invalid': touched[k] && errors[k] ? true : undefined,
@@ -210,15 +228,19 @@ export function ContactModal({ open, onClose }) {
               {err('message')}
             </div>
 
-            {open && SITE_KEY && <HumanCheck key={tries} onToken={setToken} />}
+            {open && SITE_KEY && <HumanCheck key={tries} onToken={onToken} onFail={onBlocked} />}
             {status === 'unchecked' && (
               <p className="field__error" role="alert">
-                The spam check isn&rsquo;t finished yet. Wait a moment, then send again.
+                {blocked ? (
+                  <>The spam check can&rsquo;t load here. Turn off your content blocker and send again, or {WRITE_US}.</>
+                ) : (
+                  <>The spam check isn&rsquo;t finished yet. Wait a moment, then send again.</>
+                )}
               </p>
             )}
             {status === 'failed' && (
               <p className="field__error" role="alert">
-                Your message didn&rsquo;t send. What you wrote is still here, so please try again later.
+                Your message didn&rsquo;t send. What you wrote is still here, so please try again, or {WRITE_US}.
               </p>
             )}
 

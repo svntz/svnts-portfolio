@@ -1,5 +1,5 @@
 {
-  // Deploy: npx wrangler deploy -c workers/contact/wrangler.jsonc
+  // Publish by hand after a change: npm run deploy:contact
   // Secrets (see index.js): npx wrangler secret put TEAM -c workers/contact/wrangler.jsonc
   // The Email Routing rule that sends contact@svnts.xyz here is set in the dashboard.
   "name": "contact",

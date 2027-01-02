@@ -20,7 +20,8 @@ function loadTurnstile() {
 // Cloudflare Turnstile: checks that a person is sending the form. It stays
 // invisible unless it needs a click, and loads only once the form is open.
 // A token works for one send; change this component's key to get a new one.
-export function HumanCheck({ onToken }) {
+// `onFail` runs when it can't load, for example behind a content blocker.
+export function HumanCheck({ onToken, onFail }) {
   const box = useRef(null)
 
   useEffect(() => {
@@ -35,15 +36,19 @@ export function HumanCheck({ onToken }) {
           appearance: 'interaction-only',
           callback: onToken,
           'expired-callback': () => onToken(''),
+          'error-callback': () => onFail(),
         })
       })
-      .catch(console.error)
+      .catch((error) => {
+        console.error(error)
+        if (!gone) onFail()
+      })
     return () => {
       gone = true
       onToken('')
       if (id) window.turnstile.remove(id)
     }
-  }, [onToken])
+  }, [onToken, onFail])
 
   return <div ref={box} />
 }

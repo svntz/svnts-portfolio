@@ -1,5 +1,6 @@
 import { EmailMessage } from 'cloudflare:email'
 import { alert } from './discord.js'
+import { clean, compose, FROM } from './mail.js'
 
 // Receives the contact forms and emails them. Nothing is stored.
 // Answers fetch() with JSON, and a plain HTML form with a redirect back to it.
@@ -8,8 +9,6 @@ import { alert } from './discord.js'
 // Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox),
 // ALYSSA (Alyssa's own inbox) and TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
 // Optional: DISCORD_TEAM and DISCORD_RIC, the webhooks that get a short alert.
-
-const FROM = 'contact@svnts.xyz' // also the shared inbox, see email() below
 
 // Only these sites may send. The name goes in the subject line, and `to` is the
 // secret that holds the inboxes. With `shared`, Reply goes to the visitor and to
@@ -20,55 +19,6 @@ const SITES = {
   'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM', shared: true, alert: 'DISCORD_TEAM' },
   'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO', alert: 'DISCORD_RIC' },
   'https://ascdesigns.svnts.xyz': { name: 'ascdesign', to: 'ALYSSA' },
-}
-
-const LIMITS = { name: 100, email: 200, company: 150, topics: 200, message: 5000 }
-
-const oneLine = (s) => s.replace(/\s+/g, ' ').trim()
-
-function base64(text) {
-  let bytes = ''
-  for (const b of new TextEncoder().encode(text)) bytes += String.fromCharCode(b)
-  return btoa(bytes)
-}
-
-// Returns the cleaned fields, or null when something is missing or too long.
-export function clean(data) {
-  const out = {}
-  for (const [key, max] of Object.entries(LIMITS)) {
-    const value = data[key] ?? ''
-    if (typeof value !== 'string' || value.length > max) return null
-    out[key] = key === 'message' ? value.trim() : oneLine(value)
-  }
-  const emailOk = /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+\.[^\s@<>,;:"()]+$/.test(out.email)
-  return out.name && emailOk && out.message.length >= 10 && !data.website ? out : null
-}
-
-// Everything a visitor typed is either base64 or checked by clean(), so it
-// can't add headers of its own.
-export function compose({ name: site, shared }, v, to) {
-  const details = [
-    `Name: ${v.name}`,
-    `Email: ${v.email}`,
-    v.company && `Company: ${v.company}`,
-    v.topics && `Topics: ${v.topics}`,
-  ]
-  const text = `${details.filter(Boolean).join('\n')}\n\n${v.message}\n`
-  // mail headers allow 75 characters per encoded word, so keep the name short
-  const subject = [...`${site}: ${v.name}`].slice(0, 14 + site.length).join('')
-  return [
-    `From: ${site} contact form <${FROM}>`,
-    `To: <${to}>`,
-    `Reply-To: <${v.email}>${shared ? `, <${FROM}>` : ''}`,
-    `Subject: =?utf-8?B?${base64(subject)}?=`,
-    `Message-ID: <${crypto.randomUUID()}@svnts.xyz>`,
-    `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=utf-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    base64(text).replace(/.{76}/g, '$&\r\n'),
-  ].join('\r\n')
 }
 
 // Runs `send` for every inbox. One that isn't verified yet fails alone, so this
