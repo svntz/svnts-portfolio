@@ -15,6 +15,9 @@ A push to `main` publishes https://svnts.xyz through Cloudflare Pages.
 
 ## Games
 
+`/about` is a plain page that the build writes from `src/data` (`about-page.js`), for search engines and for browsers
+without 3D. New public pages go in `public/sitemap.xml`.
+
 `public/games.html` and `public/games/` are plain pages without JavaScript. The store and the installed games
 link to them, so never change their addresses. `public/games/privacy.html` is a copy: change
 `doc/legal/privacy-policy.html` in the `svnts-games` repo first, then copy it here.

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { aboutPage } from './about-page.js'
 
 // The 3D scene loads after the page text (see the lazy import in App.jsx).
 // Its libraries are split into separate files so the browser downloads them
@@ -28,8 +29,16 @@ const inlineCss = {
   },
 }
 
+// Writes the plain About page next to index.html.
+const plainAbout = {
+  name: 'plain-about',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'about.html', source: aboutPage() })
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), inlineCss],
+  plugins: [react(), inlineCss, plainAbout],
   build: {
     rolldownOptions: {
       output: {

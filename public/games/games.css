@@ -1,4 +1,4 @@
-/* For the pages under /games. Colors are the tokens of src/styles.css. */
+/* For the plain pages: /games and /about (about-page.js). Colors are the tokens of src/styles.css. */
 * { box-sizing: border-box; }
 body { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; background: #0f1218; color: #eef1f5; font: 17px/1.6 system-ui, sans-serif; }
 img { max-width: 100%; height: auto; }
@@ -21,3 +21,9 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #2a303a; col
 .game p { margin: 4px 0 0; }
 .game .icon { flex: none; width: 96px; }
 @media (max-width: 480px) { .shots { gap: 8px; } .game .icon { width: 72px; } }
+/* /about: longer text with several headings */
+.text h2 { margin-top: 40px; }
+.text h3 { margin: 24px 0 0; font-size: 1.05rem; }
+.text h3 + p { margin-top: 2px; }
+.text .muted + p { margin-top: 2px; }
+.text li { margin-bottom: 6px; }

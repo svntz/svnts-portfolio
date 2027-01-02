@@ -5,6 +5,8 @@ const ALYSSA = 'https://ascdesigns.svnts.xyz/#work'
 const KURT = { part: 'Full-stack development', name: 'Kurt Duane Alagar', url: 'https://www.kurtduane.dev/#work' }
 const RICARDO = { part: 'Planning, full-stack and cloud', name: 'Ricardo De Guzman Jr.', url: 'https://ric.svnts.xyz/#work' }
 
+export const WORK_NOTE = 'Products from our members’ own careers, before and outside SVNTS.'
+
 export const WORK = [
   {
     title: 'PLUX',

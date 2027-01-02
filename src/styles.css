@@ -574,7 +574,6 @@ img {
 .clock__now {
   font-size: 30px;
   font-weight: 700;
-  font-stretch: 110%;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -713,14 +712,12 @@ img {
   border: 1px solid var(--border-strong);
   font-size: 18px;
   font-weight: 700;
-  font-stretch: 112%;
   letter-spacing: 0.02em;
 }
 .profile__name {
   align-self: center;
   font-size: 20px;
   text-wrap: balance;
-  font-stretch: 112%;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -803,7 +800,6 @@ img {
 }
 .services__title {
   font-size: 20px;
-  font-stretch: 112%;
   font-weight: 700;
   line-height: 1.2;
 }

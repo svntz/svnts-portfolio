@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { WORK } from '../data/work'
+import { HEADLINE, PROCESS, WHAT, WHO, WHY } from '../data/about'
+import { WORK, WORK_NOTE } from '../data/work'
 import { visits } from '../visits'
-
-const WHY = ['One accountable team', 'Senior-led delivery', 'Built to last', 'Clear communication']
-
-const PROCESS = [
-  { title: 'Discovery', text: 'We map your goals, users and constraints, and review what already exists.' },
-  { title: 'Proposal', text: 'You get a clear scope, timeline and cost estimate before any work begins.' },
-  { title: 'Design', text: 'Wireframes and a clickable prototype, tested and signed off before build.' },
-  { title: 'Build', text: 'Development in short sprints, with a working demo at the end of each one.' },
-  { title: 'Launch & support', text: 'We deploy, monitor and stay on to maintain and improve the product.' },
-]
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -42,18 +33,12 @@ export function AboutSheet() {
         <div className="about__col about__col--left">
           <p className="sheet__tag">A-01 &middot; About the studio</p>
           <h2 id="about-title" className="about__title" ref={headingRef} tabIndex={-1}>
-            One team, from first brief to launch.
+            {HEADLINE}
           </h2>
         </div>
         <div className="about__col about__col--right">
-          <p className="about__lede">
-            SVNTS is a product studio of four specialists: a technical lead, a full-stack engineer, a
-            full-stack and cloud engineer, and a UI/UX designer.
-          </p>
-          <p className="about__lede about__lede--soft">
-            We plan, design, build and run web and mobile apps, business systems and games, for companies that want one
-            accountable team from start to finish.
-          </p>
+          <p className="about__lede">{WHO}</p>
+          <p className="about__lede about__lede--soft">{WHAT}</p>
         </div>
         <p className="about__scroll" aria-hidden="true">
           Scroll
@@ -81,7 +66,7 @@ export function AboutSheet() {
         <h3 id="work-title" className="about__heading">
           <span className="sheet__tag">A-03</span>
           What our people have worked on
-          <span className="about__note">Products from our members&rsquo; own careers, before and outside SVNTS.</span>
+          <span className="about__note">{WORK_NOTE}</span>
         </h3>
         <ul className="process">
           {WORK.map((w, i) => (
@@ -134,6 +119,8 @@ export function AboutSheet() {
             Follow us on LinkedIn
             <span className="visually-hidden">, opens in a new tab</span>
           </a>
+          {' · '}
+          <a href="/about">Text version</a>
         </p>
         {count !== null && (
           <p className="about__visits">
