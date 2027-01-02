@@ -79,6 +79,8 @@ export function Canvas({ children, className, style, onCreated, onPointerMissed,
         events,
         onPointerMissed: (e) => missed.current?.(e),
         onCreated: (state) => {
+          // asking for shader errors makes the page wait for the graphics driver: only while developing
+          state.gl.debug.checkShaderErrors = import.meta.env.DEV
           state.events.connect?.(boxRef.current)
           onCreated?.(state)
         },
